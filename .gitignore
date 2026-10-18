@@ -43,3 +43,5 @@ openapi.json
 
 # Coverage artifacts
 lcov.info
+# serena was removed from the Claude Code setup on 2026-10-18
+.serena/
