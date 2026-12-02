@@ -686,4 +686,5 @@ Deferred via `[advisories.ignore]` in `deny.toml`:
   `percent-encode` only). **Fix:** drop the ignore when actix-web ships cookie 0.18.
 - **CD-15 (LOW)** — `RUSTSEC-2026-0543`: `chrono` is unmaintained; no safe upgrade exists.
   Used across all three crates (sqlx, utoipa and serde integration). **Fix:** replace chrono with a
-  maintained date-time crate and refactor; tracked as a Beads issue (see below).
+  maintained date-time crate and refactor; tracked as Beads `animecalendar-bkf`. chrono also
+  arrives through icalendar and async-stripe-webhook, so the ignore can go only once they drop it too.

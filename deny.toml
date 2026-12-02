@@ -28,7 +28,7 @@ ignore = [
   # when actix-web ships cookie 0.18.
   "RUSTSEC-2026-0594",
   # chrono — unmaintained, no safe upgrade exists (AUDIT.md CD-15). Replacement is tracked
-  # as a Beads issue; drop this line once chrono is gone from the tree.
+  # as Beads animecalendar-bkf; drop this line once `cargo tree -i chrono` is empty.
   "RUSTSEC-2026-0543",
 ]
 # 2026-06-11 follow-up audit: the 12 previously-deferred advisories were resolved by
