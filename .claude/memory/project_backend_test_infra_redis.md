@@ -11,7 +11,7 @@ metadata:
 A fully-green `cargo test -p server --lib` (and `--workspace --lib`) needs TWO live services: Postgres AND Redis. Both come from env vars whose defaults only suit the original dev box:
 
 - **Postgres** — `DATABASE_URL`. `server/src/test_helpers.rs:50,58` `.expect()`s it; no default.
-- **Redis** — `REDIS_HOST` (default `aegyptvault.local`) and `REDIS_PORT` (default **2435**). Three `for_tests()` helpers read them: `cache.rs:24-31`, `redis_pubsub.rs:326,342`, `services/presence.rs:164`, each ending in `.expect("test Redis must be reachable")`.
+- **Redis** — `REDIS_HOST` (default `127.0.0.1`) and `REDIS_PORT` (default **6379**; was the original dev box's host and port 2435 until 2026-12-02, changed because the repo is public). Three `for_tests()` helpers read them: `cache.rs:24-31`, `redis_pubsub.rs:326,342`, `services/presence.rs:164`, each ending in `.expect("test Redis must be reachable")`.
 
 **Diagnostic shortcut:** if the ONLY failing test is `controllers::calendar::integration_tests::subscribe_feed_free_no_blob_no_history_returns_404` panicking at `cache.rs:31`, that is Redis-not-running — **not a code regression**. Confirmed 2026-06-11 (audit Step 5): 370 passed / 1 failed solely because nothing was listening on 2435.
 

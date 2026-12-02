@@ -52,3 +52,7 @@ lcov.info
 .beads-credential-key
 .beads/proxieddb/
 .env
+
+# Public repo: user-profile memories and per-machine Claude settings stay local.
+.claude/memory/user_*.md
+.claude/settings.local.json

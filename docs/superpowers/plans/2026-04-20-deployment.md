@@ -587,11 +587,11 @@ In `server/src/cache.rs` inside the `#[cfg(test)] mod tests` block, add:
 ```rust
 #[tokio::test]
 async fn from_url_connects_successfully() {
-    let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "aegyptvault.local".to_owned());
+    let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
     let port = std::env::var("REDIS_PORT")
         .ok()
         .and_then(|p| p.parse().ok())
-        .unwrap_or(2435_u16);
+        .unwrap_or(6379_u16);
     let url = format!("redis://{host}:{port}");
     let cache = Cache::from_url(&url).await.expect("from_url must connect");
     // Sanity-check: set + get round-trips via this connection

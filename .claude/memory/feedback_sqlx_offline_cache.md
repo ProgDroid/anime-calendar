@@ -8,15 +8,15 @@ After any change to the **SQL string** in a `sqlx::query!`, `sqlx::query_as!`, o
 
 **Only the SQL text matters — pure Rust refactors around a query need NO regen.** `.sqlx/` is keyed on the query string, not the surrounding Rust. Renaming the enclosing fn, dropping a `.map_err`, extracting a helper, moving a query between files, or **deleting a duplicate query** (whose identical twin still exists elsewhere) does not change any cache entry. Don't reflexively run `cargo sqlx prepare` after such refactors — it's wasted, and on this machine it would also drag you into the dev-DB migration-checksum drift (`project_dev_db_migration_drift`) for nothing. Concrete case: audit Step 5 (commit `cc64ad6`, 2026-06-11) renamed 37 mapper helpers, extracted an email helper, dropped `format!` wrappers, and deleted a duplicated calendar-fetch query — zero `.sqlx/` changes, CI green without regen.
 
-**Standard command** (production + non-test code):
+**Standard command** (production + non-test code). Credentials and host live in the gitignored `database.toml`; never write them into a memory, since this directory is committed to a public repo:
 ```bash
-DATABASE_URL=postgresql://anime-calendar:anime@aegyptvault.local:9647/anime-calendar \
+DATABASE_URL="$(see database.toml: postgresql://USER:PASS@HOST:PORT/anime-calendar)" \
   AWS_LC_SYS_PREBUILT_NASM=1 cargo sqlx prepare --workspace
 ```
 
 **When test-only queries are added** (inside `#[cfg(test)]` blocks), the standard command misses them because it runs `cargo check` which skips test targets. Use:
 ```bash
-DATABASE_URL=postgresql://anime-calendar:anime@aegyptvault.local:9647/anime-calendar \
+DATABASE_URL="$(see database.toml: postgresql://USER:PASS@HOST:PORT/anime-calendar)" \
   AWS_LC_SYS_PREBUILT_NASM=1 cargo sqlx prepare --workspace -- --all-targets
 ```
 

@@ -426,11 +426,11 @@ impl RedisPubSub {
     /// # Panics
     /// Panics if the test Redis instance is unreachable.
     pub async fn for_tests() -> Self {
-        let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "aegyptvault.local".to_owned());
+        let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
         let port = std::env::var("REDIS_PORT")
             .ok()
             .and_then(|p| p.parse::<u16>().ok())
-            .unwrap_or(2435_u16);
+            .unwrap_or(6379_u16);
         Self::new(&host, port, "")
             .await
             .expect("test Redis must be reachable")
@@ -456,11 +456,11 @@ mod tests {
     static PUBSUB_CONNECTION: Mutex<()> = Mutex::const_new(());
 
     fn test_redis_params() -> (String, u16) {
-        let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "aegyptvault.local".to_owned());
+        let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
         let port = std::env::var("REDIS_PORT")
             .ok()
             .and_then(|p| p.parse::<u16>().ok())
-            .unwrap_or(2435_u16);
+            .unwrap_or(6379_u16);
         (host, port)
     }
 
