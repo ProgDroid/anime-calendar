@@ -1,6 +1,7 @@
 ---
 name: user_gcp_cloud_run_experience
 description: "User has substantial professional GCP and Cloud Run experience — don't weight learning curve as a cost, and don't explain GCP basics."
+promoted_to: plugin
 metadata: 
   node_type: memory
   type: user

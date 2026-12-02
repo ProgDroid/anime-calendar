@@ -18,6 +18,7 @@ Archived from `MEMORY.md` to keep the always-loaded index lean. These are "work 
 - [Track 4 Phase 6 + deferred closed (2026-05-03)](project_track_4_phase_6_complete.md) — Hourly reconcile + drift counter + CLI mode; 2-tier pricing card + e2e checklist. Track 4 done.
 - [Track 3 Mobile Companion (2026-05-03)](project_track_3_complete.md) — All 16 tasks; 358 unit / 24 e2e green. 1024px breakpoint, editor desktop/mobile split. Redesign fully complete.
 - [Runtime public config endpoint (2026-05-03)](project_runtime_public_config.md) — `GET /api/public-config` + bootstrap split; FE Docker image identical across envs; `VITE_*` retired.
+- [Design redesign tracks (2026-05-03)](reference_design_redesign_tracks.md) — specs/plans under `docs/superpowers/`; sequencing 1→2→4→3 (all shipped).
 
 ## Monetisation refinement (all complete)
 

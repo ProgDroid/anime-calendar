@@ -1,6 +1,7 @@
 ---
 name: npm run build is a separate gate from npm run test:unit
 description: Vitest does not invoke vue-tsc; component-prop or import-type changes must be verified with npm run build before declaring DONE
+promoted_to: core
 type: feedback
 originSessionId: d141fb2f-b707-4ff0-8ba3-228ad77d407f
 ---

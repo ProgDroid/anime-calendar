@@ -15,7 +15,7 @@ When dispatching an implementer subagent with embedded code stubs (e.g. test hel
 The implementer adapted in all four cases (good reporting), but each adaptation cost back-and-forth and made the brief partially noise. A 60-second symbol check on each type would have produced an accurate stub.
 
 **How to apply:**
-- For every type referenced in a code stub: run `mcp__serena__find_symbol` with `include_body=true` to see the actual derives, fields, and methods. Cost: seconds.
+- For every type referenced in a code stub: open its definition (rust-analyzer go-to-definition, or `Grep` for `struct <Name>` / `enum <Name>` and read the block) to see the actual derives, fields, and methods. Cost: seconds.
 - For every method called on a type: confirm it exists with the expected signature (especially return type — `to_int() -> u64` vs `-> i64` matters in cache keys).
 - For helper functions referenced in stubs (e.g. `generate_search_key`): grep for the signature line, don't assume.
 - Pay particular attention to:

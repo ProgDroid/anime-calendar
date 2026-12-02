@@ -23,4 +23,4 @@ git reset --hard main                 # idempotent if already on main
 Reset to local `main`, NOT `origin/main` — origin may be behind local main.
 ```
 
-**Also note:** the worktree directory is `<repo>/.claude/worktrees/<branch-name>/`. On Windows, `git worktree remove` can fail if Serena holds the cwd — reactivate Serena to the source repo first, then retry. (This second point is already in `feedback_windows_worktree_serena_lock.md`.)
+**Also note:** the worktree directory is `<repo>/.claude/worktrees/<branch-name>/`.

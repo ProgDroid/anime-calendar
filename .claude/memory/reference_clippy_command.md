@@ -1,24 +1,23 @@
 ---
 name: Project clippy command (use this, not the generic one)
-description: The actual clippy invocation this codebase is graded against — pedantic + nursery with a curated allow-list. Use instead of bare `cargo clippy --workspace -- -D warnings`.
+description: Clippy policy lives in [workspace.lints.clippy]; gate is `cargo clippy --workspace --all-targets -- -D warnings` (CI denies since 2026-12-02); toolchain pinned in rust-toolchain.toml.
 type: reference
 originSessionId: 75332392-b9dc-4e06-b274-05f71e4842d6
 ---
-The project uses a custom clippy ruleset that's stricter than the default. **Always use this command instead of `cargo clippy --workspace -- -D warnings`** when verifying or briefing implementers:
+The lint policy (pedantic + nursery + a curated allow-list) lives in `[workspace.lints.clippy]` in the root `Cargo.toml` since 2026-12-02; each member opts in with `[lints] workspace = true`. The command is therefore bare, and the gate is zero warnings:
 
 ```bash
-cargo clippy --workspace --all-targets -- -W clippy::all -W clippy::pedantic -W clippy::nursery -A clippy::missing_docs_in_private_items -A clippy::separated_literal_suffix -A clippy::implicit_return -A clippy::print_stderr -A clippy::exhaustive_enums -A clippy::exhaustive_structs -A clippy::single_char_lifetime_names -A clippy::missing_inline_in_public_items -A clippy::self_named_module_files -A clippy::wildcard_enum_match_arm -A clippy::pattern_type_mismatch -A clippy::std-instead-of-core
+AWS_LC_SYS_PREBUILT_NASM=1 cargo clippy --workspace --all-targets -- -D warnings   # the CI gate
+cargo clippy --fix --allow-dirty --workspace --all-targets                          # auto-fix
 ```
 
-To auto-fix what's auto-fixable:
+**CI denies warnings since 2026-12-02.** Before that, the step titled "Clippy (deny warnings)" passed only `-W`/`-A` flags and was green with 47 warnings on main; they were all cleared in the same change.
 
-```bash
-cargo clippy --fix --allow-dirty --workspace --all-targets -- -W clippy::all -W clippy::pedantic -W clippy::nursery -A clippy::missing_docs_in_private_items -A clippy::separated_literal_suffix -A clippy::implicit_return -A clippy::print_stderr -A clippy::exhaustive_enums -A clippy::exhaustive_structs -A clippy::single_char_lifetime_names -A clippy::missing_inline_in_public_items -A clippy::self_named_module_files -A clippy::wildcard_enum_match_arm -A clippy::pattern_type_mismatch -A clippy::std-instead-of-core
-```
+**The toolchain is pinned (`rust-toolchain.toml`, 1.100.1), and that pin is what keeps `-D warnings` stable.** CI previously ran `stable`: going from 1.99 to 1.100 alone added `map_unwrap_or` → `map_or_default` and a cargo "unused workspace dependency" warning, and clippy's own 1.99 suggestion `assert_eq!(v.as_slice(), [])` failed to type-check (E0282) until written `[] as [i32; 0]`. Bump the pin deliberately, in `rust-toolchain.toml`, `ci.yml` (both jobs) and the `Dockerfile` builder together, then clear what the new clippy reports.
 
-**On Windows, prefix with `AWS_LC_SYS_PREBUILT_NASM=1`** so the JWT crate's NASM dependency resolves.
+**`cargo clippy --fix` skips `MaybeIncorrect` suggestions** (`explicit_auto_deref` on `&mut *tx` in tests, for one); they need hand edits.
 
-**When dispatching implementer subagents:** include the full clippy command in their acceptance criteria. The bare `-D warnings` version passes silently while pedantic+nursery would flag dozens of issues — different bar entirely.
+**When dispatching implementer subagents:** the acceptance bar is the `-D warnings` command above, exit 0.
 
 ## Recurring gotchas this command surfaces in test code
 

@@ -1868,7 +1868,7 @@ git commit -m "ci: add staging + production deploy workflows (WIF auth, Cloud Ru
 ```bash
 AWS_LC_SYS_PREBUILT_NASM=1 SQLX_OFFLINE=true cargo check --workspace
 AWS_LC_SYS_PREBUILT_NASM=1 SQLX_OFFLINE=true cargo test --workspace
-AWS_LC_SYS_PREBUILT_NASM=1 SQLX_OFFLINE=true cargo clippy --workspace --all-targets -- -W clippy::all -W clippy::pedantic -W clippy::nursery -A clippy::missing_docs_in_private_items -A clippy::separated_literal_suffix -A clippy::implicit_return -A clippy::print_stderr -A clippy::exhaustive_enums -A clippy::exhaustive_structs -A clippy::single_char_lifetime_names -A clippy::missing_inline_in_public_items -A clippy::self_named_module_files -A clippy::wildcard_enum_match_arm -A clippy::pattern_type_mismatch -A clippy::std-instead-of-core
+AWS_LC_SYS_PREBUILT_NASM=1 SQLX_OFFLINE=true cargo clippy --workspace --all-targets -- -D warnings   # lint policy in [workspace.lints.clippy]
 ```
 
 - [ ] **Step 2: Push to trigger staging deploy**
