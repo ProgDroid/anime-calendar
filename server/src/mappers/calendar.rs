@@ -1160,7 +1160,7 @@ mod tests {
                 .unwrap();
         assert_eq!(cals.len(), 1);
         let (_cal, recent, editor_count) = &cals[0];
-        assert!(recent.is_empty());
+        assert_eq!(recent.as_slice(), [] as [i32; 0]);
         assert_eq!(*editor_count, 0);
         tx.rollback().await.unwrap();
     }

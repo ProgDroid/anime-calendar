@@ -773,7 +773,7 @@ mod integration_tests {
 
     // ─── DELETE /user/{id} ───────────────────────────────────────────────────
 
-    /// Build a test App for delete_user with all required dependencies.
+    /// Build a test App for `delete_user` with all required dependencies.
     macro_rules! delete_user_app {
         ($pool:expr) => {{
             let pool: sqlx::PgPool = $pool;

@@ -9,7 +9,8 @@
 # Rust 1.95.0 is current stable as of 2026-05; bumped from 1.85 for ~6 months
 # of CVE patches in libssl3/glibc/ca-certificates layers (AUDIT M-19).
 # Pin patch version explicitly — never use a rolling minor tag in CI/CD.
-FROM rust:1.95.0-bookworm AS chef
+# Keep in step with rust-toolchain.toml (the toolchain CI and local builds use).
+FROM rust:1.100.1-bookworm@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86 AS chef
 
 # nasm + cmake are required by aws-lc-sys (the JWT cryptography backend)
 RUN apt-get update && \

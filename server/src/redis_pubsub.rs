@@ -422,6 +422,9 @@ impl RedisPubSub {
 #[cfg(test)]
 impl RedisPubSub {
     /// Construct a `RedisPubSub` connected to the test Redis instance.
+    ///
+    /// # Panics
+    /// Panics if the test Redis instance is unreachable.
     pub async fn for_tests() -> Self {
         let host = std::env::var("REDIS_HOST").unwrap_or_else(|_| "aegyptvault.local".to_owned());
         let port = std::env::var("REDIS_PORT")

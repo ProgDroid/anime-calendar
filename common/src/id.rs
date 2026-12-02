@@ -37,7 +37,7 @@ mod tests {
 
         let id = Id::new(1);
         assert!(id.is_some());
-        assert!(id.unwrap().to_int() == 1);
+        assert_eq!(id.unwrap().to_int(), 1);
     }
 
     #[test]

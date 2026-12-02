@@ -284,15 +284,13 @@ fn configure_docs(_cfg: &mut web::ServiceConfig, enable_docs: bool) {
 /// invitations) is preserved so log readers can still distinguish the
 /// action.
 fn redact_path(path: &str) -> String {
-    if let Some(rest) = path.strip_prefix("/calendars/subscribe/") {
-        let tail = rest.find('/').map_or("", |i| &rest[i..]);
-        format!("/calendars/subscribe/[redacted]{tail}")
-    } else if let Some(rest) = path.strip_prefix("/invitations/") {
-        let tail = rest.find('/').map_or("", |i| &rest[i..]);
-        format!("/invitations/[redacted]{tail}")
-    } else {
-        path.to_owned()
+    for prefix in ["/calendars/subscribe/", "/invitations/"] {
+        if let Some(rest) = path.strip_prefix(prefix) {
+            let tail = rest.find('/').map_or("", |i| &rest[i..]);
+            return format!("{prefix}[redacted]{tail}");
+        }
     }
+    path.to_owned()
 }
 
 #[cfg(test)]

@@ -29,9 +29,10 @@ pub struct RestoredEditor {
 }
 
 /// Restore suspended editors and suspended invitations for every calendar owned
-/// by `owner_id`, inside an existing transaction. Returns a list of editors
-/// that were actually restored (with their calendar names) so that the caller
-/// can send "access restored" emails post-commit.
+/// by `owner_id`, inside an existing transaction.
+///
+/// Returns a list of editors that were actually restored (with their calendar
+/// names) so that the caller can send "access restored" emails post-commit.
 ///
 /// Only rows where `suspended_at IS NOT NULL` are restored for editors (rows
 /// the owner hard-deleted between suspend and re-upgrade are not resurrected).
@@ -92,9 +93,11 @@ pub async fn restore_owner_sharing_in_tx(
 }
 
 /// Suspend all active editors and pending invitations for every calendar owned
-/// by `owner_id`, collecting a `KickRecord` for each editor that was active
-/// before the suspend. All writes happen on `tx` so they are rolled back
-/// atomically with the caller's transaction if anything fails downstream.
+/// by `owner_id`, inside an existing transaction.
+///
+/// Collects a `KickRecord` for each editor that was active before the suspend.
+/// All writes happen on `tx` so they are rolled back atomically with the
+/// caller's transaction if anything fails downstream.
 ///
 /// Called by both `controllers::stripe_webhook` (inside the webhook
 /// transaction) and `services::reconcile` (inside a short suspend transaction)
@@ -176,6 +179,7 @@ mod tests {
     /// - Return one `RestoredEditor` per restored editor with the correct
     ///   `calendar_id`, `user_id`, and `calendar_name`.
     #[tokio::test]
+    #[allow(clippy::too_many_lines, clippy::similar_names)] // one seeded scenario; editor_<cal><n> mirrors the layout
     async fn upgrade_restores_editors_and_invites() {
         let mut tx = crate::test_helpers::test_tx().await;
 
@@ -193,29 +197,29 @@ mod tests {
         let inv_expires = (Utc::now() + Duration::days(7)).naive_utc();
 
         // Insert active editors then suspend them all.
-        CalendarEditorMapper::upsert_active_in_tx(&mut *tx, cal_a, editor_a1)
+        CalendarEditorMapper::upsert_active_in_tx(&mut tx, cal_a, editor_a1)
             .await
             .unwrap();
-        CalendarEditorMapper::upsert_active_in_tx(&mut *tx, cal_a, editor_a2)
+        CalendarEditorMapper::upsert_active_in_tx(&mut tx, cal_a, editor_a2)
             .await
             .unwrap();
-        CalendarEditorMapper::upsert_active_in_tx(&mut *tx, cal_b, editor_b1)
+        CalendarEditorMapper::upsert_active_in_tx(&mut tx, cal_b, editor_b1)
             .await
             .unwrap();
-        CalendarEditorMapper::upsert_active_in_tx(&mut *tx, cal_b, editor_b2)
+        CalendarEditorMapper::upsert_active_in_tx(&mut tx, cal_b, editor_b2)
             .await
             .unwrap();
-        CalendarEditorMapper::suspend_for_calendar_in_tx(&mut *tx, cal_a)
+        CalendarEditorMapper::suspend_for_calendar_in_tx(&mut tx, cal_a)
             .await
             .unwrap();
-        CalendarEditorMapper::suspend_for_calendar_in_tx(&mut *tx, cal_b)
+        CalendarEditorMapper::suspend_for_calendar_in_tx(&mut tx, cal_b)
             .await
             .unwrap();
 
         // Seed 1 suspended invitation per calendar.
         let na: u64 = rand::random();
         CalendarInvitationMapper::create_in_tx(
-            &mut *tx,
+            &mut tx,
             cal_a,
             owner_id,
             &format!("inv_a_{na}@example.com"),
@@ -224,13 +228,13 @@ mod tests {
         )
         .await
         .unwrap();
-        CalendarInvitationMapper::suspend_pending_for_calendar_in_tx(&mut *tx, cal_a)
+        CalendarInvitationMapper::suspend_pending_for_calendar_in_tx(&mut tx, cal_a)
             .await
             .unwrap();
 
         let nb: u64 = rand::random();
         CalendarInvitationMapper::create_in_tx(
-            &mut *tx,
+            &mut tx,
             cal_b,
             owner_id,
             &format!("inv_b_{nb}@example.com"),
@@ -239,12 +243,12 @@ mod tests {
         )
         .await
         .unwrap();
-        CalendarInvitationMapper::suspend_pending_for_calendar_in_tx(&mut *tx, cal_b)
+        CalendarInvitationMapper::suspend_pending_for_calendar_in_tx(&mut tx, cal_b)
             .await
             .unwrap();
 
         // Act: call the function under test using the same transaction connection.
-        let restored = restore_owner_sharing_in_tx(&mut *tx, owner_id)
+        let restored = restore_owner_sharing_in_tx(&mut tx, owner_id)
             .await
             .unwrap();
 

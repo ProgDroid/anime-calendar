@@ -1160,8 +1160,7 @@ pub async fn add_item(
             .get_user_by_id(actor_id)
             .await
             .ok()
-            .map(|u| u.username)
-            .unwrap_or_else(|| actor_id.to_string())
+            .map_or_else(|| actor_id.to_string(), |u| u.username)
     } else {
         actor_id.to_string()
     };
@@ -1233,8 +1232,7 @@ pub async fn remove_item(
                     .get_user_by_id(actor_id)
                     .await
                     .ok()
-                    .map(|u| u.username)
-                    .unwrap_or_else(|| actor_id.to_string())
+                    .map_or_else(|| actor_id.to_string(), |u| u.username)
             } else {
                 actor_id.to_string()
             };

@@ -1,0 +1,6 @@
+# The one Rust version for local builds, CI and the Docker builder.
+# Bump all three together: this file, `toolchain:` in .github/workflows/ci.yml,
+# and the `FROM rust:` line in Dockerfile.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]

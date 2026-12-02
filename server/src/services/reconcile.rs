@@ -26,6 +26,7 @@ use crate::metrics::names;
 use crate::services::calendar_events::{CalendarEvent, CalendarEventPublisher};
 
 /// Optional sharing-suspension/restore dependencies for the reconcile loop.
+///
 /// When `Some`, a Paid→Free correction triggers editor + invitation suspension
 /// and publishes `MemberLeft` + `kick` events via Redis Pub/Sub; a Free→Paid
 /// correction restores editors and invitations and sends restore emails.
@@ -551,14 +552,18 @@ mod tests {
     }
 
     impl StripeSubscriptionFetcher for MockFetcher {
-        async fn retrieve(&self, sub_id: &str) -> Result<Option<RemoteSubscription>, String> {
-            Ok(self
+        fn retrieve(
+            &self,
+            sub_id: &str,
+        ) -> impl std::future::Future<Output = Result<Option<RemoteSubscription>, String>> + Send
+        {
+            std::future::ready(Ok(self
                 .store
                 .lock()
                 .unwrap()
                 .get(sub_id)
                 .cloned()
-                .unwrap_or(None))
+                .unwrap_or(None)))
         }
     }
 
@@ -898,7 +903,7 @@ mod tests {
             cancel_at_period_end: false,
             trial_end: None,
         };
-        assert!(collect_drift(&local, &same).is_empty());
+        assert_eq!(collect_drift(&local, &same), [] as [&str; 0]);
 
         let status_drift = RemoteSubscription {
             status: "past_due".to_string(),

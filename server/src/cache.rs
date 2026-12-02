@@ -110,15 +110,12 @@ impl Cache {
 
         let mut out = Vec::with_capacity(raw.len());
         for slot in raw {
-            match slot {
-                Some(v) => {
-                    metrics::counter!(CACHE_HITS_TOTAL).increment(1);
-                    out.push(serde_json::from_str(&v).ok());
-                }
-                None => {
-                    metrics::counter!(CACHE_MISSES_TOTAL).increment(1);
-                    out.push(None);
-                }
+            if let Some(v) = slot {
+                metrics::counter!(CACHE_HITS_TOTAL).increment(1);
+                out.push(serde_json::from_str(&v).ok());
+            } else {
+                metrics::counter!(CACHE_MISSES_TOTAL).increment(1);
+                out.push(None);
             }
         }
         Ok(out)
@@ -705,7 +702,7 @@ mod tests {
     async fn get_keys_returns_empty_when_no_match() {
         let cache = Cache::for_tests().await;
         let found = cache.get_keys("test:no_such_prefix_xyzzy:*").await.unwrap();
-        assert!(found.is_empty());
+        assert_eq!(found, [] as [String; 0]);
     }
 
     // ── cached_response middleware ───────────────────────────────────────────

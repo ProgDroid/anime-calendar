@@ -470,8 +470,7 @@ pub async fn accept_invitation(
                 .get_user_by_id(actor_id)
                 .await
                 .ok()
-                .map(|u| u.username)
-                .unwrap_or_else(|| actor_id.to_string());
+                .map_or_else(|| actor_id.to_string(), |u| u.username);
             let _ = publisher
                 .publish_calendar(
                     inv.calendar_id,

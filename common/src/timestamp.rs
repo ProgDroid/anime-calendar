@@ -36,6 +36,6 @@ mod tests {
 
         let timestamp = Timestamp::new(1);
         assert!(timestamp.is_some());
-        assert!(timestamp.unwrap().to_int() == 1);
+        assert_eq!(timestamp.unwrap().to_int(), 1);
     }
 }

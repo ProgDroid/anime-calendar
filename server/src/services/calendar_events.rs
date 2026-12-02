@@ -74,7 +74,7 @@ pub struct CalendarEventPublisher {
 
 impl CalendarEventPublisher {
     #[must_use]
-    pub fn new(pubsub: RedisPubSub) -> Self {
+    pub const fn new(pubsub: RedisPubSub) -> Self {
         Self { pubsub }
     }
 

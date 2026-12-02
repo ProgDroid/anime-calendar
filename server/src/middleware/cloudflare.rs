@@ -100,8 +100,7 @@ where
         let presented = req
             .headers()
             .get(HEADER)
-            .map(|v| v.as_bytes().to_vec())
-            .unwrap_or_default();
+            .map_or_default(|v| v.as_bytes().to_vec());
 
         Box::pin(async move {
             if secrets_match(&presented, secret.as_bytes()) {

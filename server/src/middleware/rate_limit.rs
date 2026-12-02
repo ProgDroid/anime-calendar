@@ -14,7 +14,7 @@
 //!
 //! `DefaultKeyedRateLimiter` is backed by a concurrent `DashMap` keyed by
 //! `IpAddr`. The map has no automatic eviction, so on a public-internet
-//! deployment a broad port-scan or DDoS attempt would otherwise grow it
+//! deployment a broad port-scan or `DDoS` attempt would otherwise grow it
 //! unboundedly (≈ 250 B per distinct source IP — 1 M IPs ≈ 250 MB).
 //! `RateLimit::new` therefore spawns a background task that calls
 //! `RateLimiter::retain_recent` every 60 seconds; the task holds only a

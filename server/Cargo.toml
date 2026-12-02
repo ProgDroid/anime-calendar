@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[lints]
+workspace = true
+
 [dependencies]
 actix-cors = "0.7"
 # `http2` is deliberately excluded from the default feature set. The server binds
@@ -31,7 +34,7 @@ actix-web = { version = "4.11", default-features = false, features = [
 ] }
 governor = "0.10"
 actix-web-lab = "0.24"
-anilist = { path = "../anilist" }
+anilist = { workspace = true }
 argon2 = { version = "0.5", features = [ "std" ] }
 async-stream = "0.3"
 async-stripe = "=1.0.0-rc.5"
@@ -42,7 +45,7 @@ async-stripe-shared = { version = "=1.0.0-rc.5", features = ["serialize", "deser
 async-stripe-types = { version = "=1.0.0-rc.5", features = ["serialize", "deserialize"] }
 async-stripe-webhook = { version = "=1.0.0-rc.5", features = ["deserialize", "async-stripe-checkout", "async-stripe-billing", "async-stripe-core"] }
 chrono = { version = "0.4", features = [ "serde" ] }
-common = { path = "../common", features = ["utoipa"] }
+common = { workspace = true, features = ["utoipa"] }
 config = "0.15"
 email_address = "0.2"
 env_logger = "0.11"

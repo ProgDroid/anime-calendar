@@ -184,53 +184,12 @@ pub async fn stripe_webhook(
             // webhook has already committed; a Redis failure here is recoverable
             // (editors will be suspended in the DB; the UI reflects truth on
             // next page load even without the SSE push).
-            for kick in kicks {
-                let _ = publisher
-                    .publish_calendar(
-                        kick.calendar_id,
-                        &CalendarEvent::MemberLeft {
-                            user_id: kick.user_id.to_string(),
-                            actor: "system".to_string(),
-                            reason: "downgrade".to_string(),
-                        },
-                    )
-                    .await
-                    .map_err(|e| {
-                        error!(
-                            "stripe webhook: publish MemberLeft downgrade cal={} uid={}: {e}",
-                            kick.calendar_id, kick.user_id
-                        );
-                    });
-                let _ = publisher
-                    .publish_kick(kick.user_id, "owner_downgrade")
-                    .await
-                    .map_err(|e| {
-                        error!(
-                            "stripe webhook: publish kick downgrade uid={}: {e}",
-                            kick.user_id
-                        );
-                    });
-            }
+            publish_downgrade_kicks(&publisher, kicks).await;
             // Post-commit: send "access restored" emails to every editor
             // whose access was restored by a Free→Paid upgrade. Best-effort —
             // the webhook has already committed; an SMTP failure is logged and
             // swallowed.
-            for r in restored {
-                match user_mapper.get_user_by_id(r.user_id).await {
-                    Ok(user) => {
-                        email_service
-                            .send_editor_restored(&user.email, &r.calendar_name)
-                            .await
-                            .ok();
-                    }
-                    Err(e) => {
-                        error!(
-                            "stripe webhook: get_user_by_id({}) for restore email failed: {e:?}",
-                            r.user_id
-                        );
-                    }
-                }
-            }
+            send_restore_emails(&user_mapper, &email_service, restored).await;
             HttpResponse::Ok().json(serde_json::json!({"received":true}))
         }
         Err(e) => {
@@ -239,6 +198,64 @@ pub async fn stripe_webhook(
             // 500 → Stripe retries. The event id was rolled back with the
             // rest of the work so the next delivery re-enters the handler.
             HttpResponse::InternalServerError().json(serde_json::json!({"error":"handler failed"}))
+        }
+    }
+}
+
+/// Publish `MemberLeft` + kick events for every editor suspended by a
+/// Paid→Free downgrade. Post-commit and best-effort: failures are logged and
+/// swallowed, since the suspension is already durable in the database.
+async fn publish_downgrade_kicks(publisher: &CalendarEventPublisher, kicks: Vec<KickRecord>) {
+    for kick in kicks {
+        let _ = publisher
+            .publish_calendar(
+                kick.calendar_id,
+                &CalendarEvent::MemberLeft {
+                    user_id: kick.user_id.to_string(),
+                    actor: "system".to_string(),
+                    reason: "downgrade".to_string(),
+                },
+            )
+            .await
+            .map_err(|e| {
+                error!(
+                    "stripe webhook: publish MemberLeft downgrade cal={} uid={}: {e}",
+                    kick.calendar_id, kick.user_id
+                );
+            });
+        let _ = publisher
+            .publish_kick(kick.user_id, "owner_downgrade")
+            .await
+            .map_err(|e| {
+                error!(
+                    "stripe webhook: publish kick downgrade uid={}: {e}",
+                    kick.user_id
+                );
+            });
+    }
+}
+
+/// Send "access restored" emails to every editor restored by a Free→Paid
+/// upgrade. Post-commit and best-effort: failures are logged and swallowed.
+async fn send_restore_emails(
+    user_mapper: &UserMapper,
+    email_service: &EmailService,
+    restored: Vec<RestoredEditor>,
+) {
+    for r in restored {
+        match user_mapper.get_user_by_id(r.user_id).await {
+            Ok(user) => {
+                email_service
+                    .send_editor_restored(&user.email, &r.calendar_name)
+                    .await
+                    .ok();
+            }
+            Err(e) => {
+                error!(
+                    "stripe webhook: get_user_by_id({}) for restore email failed: {e:?}",
+                    r.user_id
+                );
+            }
         }
     }
 }
@@ -972,6 +989,7 @@ mod tests {
     /// impractical. The wiring through `dispatch_event` is covered by the
     /// compile-time signature check and the existing dispatch-path tests.
     #[tokio::test]
+    #[allow(clippy::too_many_lines, clippy::similar_names)] // one seeded scenario; editor_<cal><n> mirrors the layout
     async fn downgrade_suspends_editors_and_invites_and_collects_kicks() {
         use crate::mappers::calendar_editor::CalendarEditorMapper;
         use crate::mappers::calendar_invitation::CalendarInvitationMapper;

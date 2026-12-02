@@ -8,6 +8,7 @@ Anime Calendar is a web application for tracking anime series and episodes acros
 
 ### Backend
 - **Language**: Rust (edition 2024), Cargo workspace (`server`, `anilist`, `common` crates)
+- **Toolchain**: pinned to 1.100.1 in `rust-toolchain.toml`. CI (`toolchain:` in `ci.yml`, both jobs) and the `Dockerfile` builder image name the same version; bump all three together, since a newer clippy adds lints that `-D warnings` turns into CI failures
 - **Framework**: Actix-Web 4 + actix-cors
 - **Rate limiting**: `actix-governor` 0.7 — token bucket per IP (60 burst, 1 req/s steady)
 - **Database**: PostgreSQL via sqlx 0.8 (`runtime-tokio`, `tls-native-tls`, `postgres`, `chrono` features)
@@ -15,6 +16,7 @@ Anime Calendar is a web application for tracking anime series and episodes acros
 - **Auth**: JWT (`jsonwebtoken` 10 with `aws_lc_rs` backend) + Google OAuth (`google-oauth` crate)
 - **Passwords**: argon2
 - **Calendar export**: `icalendar` 0.17
+- **Email**: `lettre` 0.11 (SMTP transport, `tokio1-native-tls`)
 - **Config**: `config` crate reading `config.toml` (server/Redis/JWT/OAuth) and `database.toml` (PostgreSQL)
 - **Metrics**: `metrics` 0.24.3 façade + `metrics-exporter-prometheus` 0.18.1 — `/metrics` endpoint scraped by Prometheus
 
@@ -79,7 +81,7 @@ npm run lint       # oxlint + eslint
 
 ```bash
 cargo fmt --all -- --check      # Format check — runs FIRST in CI
-cargo clippy --workspace --all-targets -- <the project allow-list, see below>
+cargo clippy --workspace --all-targets -- -D warnings   # policy in [workspace.lints.clippy]; CI denies warnings
 cargo test --workspace          # needs PG + Redis; see .claude/memory for the container recipe
 cargo deny check
 ```
