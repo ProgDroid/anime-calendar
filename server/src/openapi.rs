@@ -2,7 +2,10 @@
 
 use utoipa::{
     Modify, OpenApi,
-    openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
+    openapi::{
+        RefOr,
+        security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
+    },
 };
 
 use crate::{
@@ -41,6 +44,57 @@ impl Modify for BearerAuth {
             );
         }
     }
+}
+
+/// Gives every response without a description the status code's reason
+/// phrase ("OK", "Unauthorized", ...).
+///
+/// `OpenAPI` 3.1 makes a Response Object's `description` required. utoipa 5
+/// emitted `""` for a `responses((status = ..))` entry with none; utoipa 6
+/// omits the field instead (`skip_serializing_if = "String::is_empty"`), which
+/// redocly rejects as a structural error, so the CI lint step would fail.
+/// Filling it here covers every handler, including ones added later.
+struct ResponseDescriptions;
+
+impl Modify for ResponseDescriptions {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        for item in openapi.paths.paths.values_mut() {
+            let operations = [
+                item.get.as_mut(),
+                item.put.as_mut(),
+                item.post.as_mut(),
+                item.delete.as_mut(),
+                item.options.as_mut(),
+                item.head.as_mut(),
+                item.patch.as_mut(),
+                item.trace.as_mut(),
+                item.query.as_mut(),
+            ]
+            .into_iter()
+            .flatten()
+            .chain(item.additional_operations.values_mut());
+            for operation in operations {
+                for (status, response) in &mut operation.responses.responses {
+                    if let RefOr::T(response) = response
+                        && response.description.is_empty()
+                    {
+                        reason_phrase(status).clone_into(&mut response.description);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The standard reason phrase for a response key such as `"404"`; `"Response"`
+/// for keys that are not a single known status (`"default"`, `"2XX"`).
+fn reason_phrase(status: &str) -> &'static str {
+    status
+        .parse::<u16>()
+        .ok()
+        .and_then(|code| actix_web::http::StatusCode::from_u16(code).ok())
+        .and_then(|code| code.canonical_reason())
+        .unwrap_or("Response")
 }
 
 #[derive(OpenApi)]
@@ -176,7 +230,7 @@ impl Modify for BearerAuth {
         common::recommendation::Recommendation,
         common::recommendation::RecommendationMedia,
     )),
-    modifiers(&BearerAuth),
+    modifiers(&BearerAuth, &ResponseDescriptions),
     tags(
         (name = "auth", description = "Authentication — register, login, token verification"),
         (name = "user", description = "User profile and settings management"),
@@ -201,5 +255,38 @@ mod tests {
             .to_pretty_json()
             .expect("OpenAPI spec should serialize to JSON");
         assert!(!json.is_empty(), "OpenAPI spec should not be empty");
+    }
+
+    /// `OpenAPI` 3.1 requires `description` on every Response Object; the CI
+    /// redocly lint fails without it. See `ResponseDescriptions`.
+    #[test]
+    fn every_response_has_a_description() {
+        let spec: serde_json::Value =
+            serde_json::from_str(&ApiDoc::openapi().to_json().unwrap()).unwrap();
+        let mut checked = 0;
+        let mut missing = Vec::new();
+        for (path, item) in spec["paths"].as_object().unwrap() {
+            for (method, operation) in item.as_object().unwrap() {
+                let Some(responses) = operation["responses"].as_object() else {
+                    continue;
+                };
+                for (status, response) in responses {
+                    checked += 1;
+                    if response["description"].as_str().is_none_or(str::is_empty) {
+                        missing.push(format!("{method} {path} {status}"));
+                    }
+                }
+            }
+        }
+        assert!(checked > 0, "walked no responses: the spec shape changed");
+        assert_eq!(missing, Vec::<String>::new());
+    }
+
+    #[test]
+    fn reason_phrase_maps_status_keys() {
+        assert_eq!(reason_phrase("200"), "OK");
+        assert_eq!(reason_phrase("404"), "Not Found");
+        assert_eq!(reason_phrase("default"), "Response");
+        assert_eq!(reason_phrase("2XX"), "Response");
     }
 }

@@ -21,6 +21,15 @@ ignore = [
   # Affected dep: google-oauth → rsa. No safe upgrade available yet (tracked upstream).
   # Workaround: not exploitable for our use (Google ID token verification, not RSA decrypt path)
   "RUSTSEC-2023-0071",
+  # cookie 0.16.2 — private cookie nonces can repeat in processes that fork (AUDIT.md CD-14).
+  # Affected dep: actix-web 4.20 pins cookie 0.16; the fix is cookie >=0.18.3, which needs
+  # actix-web to move. Not reachable here: only the `private` (encrypted) jar is affected
+  # and that feature is not enabled (`cargo tree -e features -i cookie`). Drop this line
+  # when actix-web ships cookie 0.18.
+  "RUSTSEC-2026-0594",
+  # chrono — unmaintained, no safe upgrade exists (AUDIT.md CD-15). Replacement is tracked
+  # as a Beads issue; drop this line once chrono is gone from the tree.
+  "RUSTSEC-2026-0543",
 ]
 # 2026-06-11 follow-up audit: the 12 previously-deferred advisories were resolved by
 # `cargo update -p lettre -p rustls-webpki -p bytes -p time -p rand@0.9.2 -p aws-lc-rs`

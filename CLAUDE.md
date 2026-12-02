@@ -57,7 +57,7 @@ AWS_LC_SYS_PREBUILT_NASM=1 cargo build
 `utoipa-swagger-ui` fetches the Swagger UI archive from github.com **in its build
 script**, so the `server` crate cannot build at all where that host is blocked —
 Claude Code cloud sessions included. The failure is opaque: the proxy's 403 JSON
-body gets saved as `v5.17.14.zip` and the build panics with
+body gets saved as `v5.32.6.zip` (utoipa-swagger-ui 10) and the build panics with
 `InvalidArchive("Could not find EOCD")`. Build and test there with:
 ```bash
 SQLX_OFFLINE=true cargo test -p server --no-default-features

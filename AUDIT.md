@@ -660,3 +660,30 @@ warnings** (the 11 `sharing.rs` derefs are the documented pre-existing set) ·
 NIT finding from the 2026-05-07 sweep and the 2026-06-11 follow-up is resolved,
 deferred-with-rationale (L-19), or acknowledged-as-safe (L-18, L-20). Genuinely
 new findings would need a fresh audit pass.
+
+# cargo-deny advisories — 2026-12-02
+
+RustSec published ~40 advisories after the last green CI, so `cargo deny check` failed on
+`main` regardless of the change under test. Resolved in one pass:
+
+- **`cargo update`** (lockfile only, semver-compatible) cleared ~33: actix-http 3.11.0 → 3.22.2
+  (request smuggling, chunked-trailer and decompression DoS), actix-web 4.11 → 4.20, lettre
+  0.11.22 → 0.11.25 (SMTP command injection, STARTTLS reply injection), openssl 0.10.73 →
+  0.10.82, rustls 0.23.45 → 0.23.47, tokio 1.47.1 → 1.54.1, url 2.5.7 → 2.5.9, among others.
+- **utoipa 5 → 6 and utoipa-swagger-ui 9 → 10** cleared the six `zip` 3.0.0 advisories
+  (RUSTSEC-2026-0367/0368/0369/0429/0545/0548; zip is now 9.9.0, a build-dependency of
+  utoipa-swagger-ui). utoipa 6 stopped serialising empty response descriptions, which OpenAPI
+  3.1 requires, so `openapi.rs` gained a `ResponseDescriptions` modifier (reason phrase per status)
+  and a test that every response has one. Spec diff against utoipa 5: 71 descriptions `""` →
+  reason phrase, and four `UserSettings` properties `oneOf:[{$ref}]` → `$ref` (equivalent in 3.1).
+
+Deferred via `[advisories.ignore]` in `deny.toml`:
+
+- **CD-14 (LOW)** — `RUSTSEC-2026-0594`: private cookie nonces can repeat in processes that fork.
+  Affected dep: `cookie 0.16.2`, pinned by actix-web 4.20; the fix (>=0.18.3) needs actix-web to
+  move. Not reachable: only the `private` (encrypted) cookie jar is affected, and that feature is
+  not enabled in this build (`cargo tree -e features -i cookie` shows `default`,
+  `percent-encode` only). **Fix:** drop the ignore when actix-web ships cookie 0.18.
+- **CD-15 (LOW)** — `RUSTSEC-2026-0543`: `chrono` is unmaintained; no safe upgrade exists.
+  Used across all three crates (sqlx, utoipa and serde integration). **Fix:** replace chrono with a
+  maintained date-time crate and refactor; tracked as a Beads issue (see below).
