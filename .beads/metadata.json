@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "animecalendar",
+  "project_id": "7c6082d1-9ec1-412b-a2bf-2cea4611c037"
+}

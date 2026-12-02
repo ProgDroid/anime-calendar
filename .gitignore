@@ -45,3 +45,9 @@ openapi.json
 lcov.info
 # serena was removed from the Claude Code setup on 2026-10-18
 .serena/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
