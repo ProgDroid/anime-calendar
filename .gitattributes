@@ -3,3 +3,4 @@
 .beads/hooks/* text eol=lf
 .beads/*.sh text eol=lf
 .beads/issues.jsonl -text
+*.sh text eol=lf

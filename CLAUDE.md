@@ -225,3 +225,21 @@ sh .beads/check-block.sh     # 0 = ok, 1 = the override was clobbered, 2 = UNKNO
 
 It is a script rather than a grep line in this file on purpose: a probe written inside the
 file it probes matches its own documentation (see the script's header).
+
+## Working rules
+
+- **Parking lot.** An idea that is out of scope for the current work goes to
+  `docs/parking-lot.md` (dated, with where it came from); that includes anything a spec or plan
+  would call "deferred" or "later" — the spec or plan may point at the entry but must not be the
+  only place it lives. Read `docs/parking-lot.md` when scoping or brainstorming the next piece of
+  work, not at session start. Notes about ANOTHER project don't go here: use
+  `sb add --project <x> "…"` once the `sb` CLI provides it; until then put them in that project's
+  parking lot if reachable, else tell the user.
+
+## Session routine
+
+- **Handoff.** This repo follows the `handoff` skill (`NEXT.md` plus `handoff:` commits); read it for the rules.
+- Session start: ask the `.claude/handoff.json` question (default: "How did the last change go?") and log the dated answer in `NEXT.md`'s feedback log.
+- Then show what changed since the newest commit whose subject starts `handoff:`.
+- Session end: update `NEXT.md` and commit it on its own, with a subject starting `handoff:`.
+- A squash merge to the default branch also gets a subject starting `handoff:`.

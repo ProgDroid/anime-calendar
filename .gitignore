@@ -51,3 +51,4 @@ lcov.info
 *.db
 .beads-credential-key
 .beads/proxieddb/
+.env
